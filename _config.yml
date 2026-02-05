@@ -1,7 +1,8 @@
-title: "Terminal & Coffee"
+title: "/dev/coffee"
 description: "A blog about code, security, and caffeine."
 author: "Psiayn"
 url: "https://psiayn.github.io"
+timezone: Asia/Kolkata
 theme: null
 
 markdown: kramdown
