@@ -9,7 +9,7 @@ Threat modeling has always been about asking the hard questions: *'What are we b
 
 The architectural pattern of apps have now evolved beyond traditional application servers; we are now integrating probabilistic engines that think, hallucinate and adapt. With these changes come more security issues, on top of the traditional vulnerabilities like SQL injections, broken authentication; prompt injection is a huge security risk that can have devestating affects.
 
-In this post, we're going to explore how threat modeling must evolve when the component at the center of your architecture is a black box that even its creators don't fully understand.
+In this post, we're going to explore how threat modeling must evolve when the component at the center of your architecture is a black box that even its creators don't fully understand. Oh don't forget a cup of coffee, tea, or whatever you vibe with. It's a long one.
 
 ## Traditional Application Architecture
 
@@ -59,4 +59,27 @@ Ok now we have a chatbot, let's see what security issues we will come up with. L
 4. **Misinformation:-** LLMs hallucinate, it's a widely known fact. We need to ensure that we preface the responses by saying these are AI generated and may not be fully accurate. Otherwise the chatbot may return incorrect information such as pricing or availability, despite the actual data being otherwise. Using RAGs and forcing the LLM to link to existing entries in the application / sourcing citations is a good way to mitigate this problem.
 
 
-Phew, that's a lot of problems for introducing a simple chatbot.
+Phew, that's a lot of problems for introducing a simple chatbot. Alright once we fixed all these issues, our customers have been enjoying the chatbot experience. But chatbots are soooo _2020s_. Let's go agentic!
+
+## Agentic architecture
+So the chatbot era was powerful, but it requires constant human intervention. Let's take the example of programming, you are writing a piece of code, you want to ask ChatGPT, Claude, Gemini or any other LLM of your choice. Most of the time you spend when asking these LLMs to solve a problem goes into no this doesn't work, no that doesn't work, copy pasting, running tests, correcting it. The correcting it and giving correct requirements part doesn't change as they tend to hallucinate, but what if the LLMs could self correct by making changes, running the code, tests, and arrive at a solution to get back instead of you supervising every step? It's 2026, so of course everyone knows what I am talking about, Claude Code, Gemini CLI, ChatGPT Codex, Devin, Cursor,etc. There is a new agent every day. They make use of MCP servers to connect to your code, your filesystem, your services, etc. and the agent (i.e  the LLM) uses all this info to course correct or take the next steps based on the output of the action it took. This is a huge breakthrough, thanks to Anthropic for introducing the MCP protocol in 2024. 
+
+But coming to the architecure, this is no longer a simple plug and play architecture like it was with integrating a chatbot. We have to completely redesign our architecure to enable the agent(s) to perform their tasks and get back. The need for traditional UI also reduces as it can be a simple message, email, command and the agent(s) would do the rest and get back to you when an answer has been found. With the rise of agentic architectures, come a whole sleuth of security vulnerabilites. The latest one being moltbook, a reddit like ecosystem for agents. 
+
+### WeMakeTrips is now agentic :)
+Right let's make our product up to date with the latest and greatest AI technology. Apart from the website with the chatbot, let's provide a service that allows our customers to talk to our new agent directly via their messenger app ( such as WhatsApp, Telegram, etc ). The new architecture diagram only depicts the agentic architecure, the previous application is still there and still the same.
+
+
+![WeMakeTrips_V4](/assets/images/WeMakeTrips_V4.png)
+
+Phew that's a whole new architecure but now our agent can book trips for customers on the optimal time and place based on the customers preferences. Assuming we applied the LLM security advice from last time, let's see what new security issues we should be mindful of.
+
+1. **Goal Hijacking:-** Unlike _prompt injection_ where the chatbot provides misinformation, this attack tricks the agent into booking a trip on unavailable dates, free of cost, unavailable discounts or other malicious workarounds. We can prevent this by treating all input as unsecure, applying the principle of least priviledge, constrict the agent by creating a well thought out and tested system prompt.
+
+2. **Tool Misuse:-** If an agent has access to an email tool and a file system tool, an attacker might trick it into emailing sensitive files to an external address. Traditional RBAC fails here because the agent is an authorized user. The attacker may upload a document or prompt the tool to inject a script allowing for RCE, data exfiltration, data corruption or other devestating effects. While giving permissions to the agent, we should give the least priviledge and agency required to perform it's operations. Any high impact operation should be first approved by a human to prevent unnecessary damage. The agent should also be running commands in a sandboxed environment in case of any successful RCEs to mitigate the threat.
+
+The usual advice such as preventing supply chain attacks, avoid trusting unknown agents, guard rails to prevent information leaking, ensure secure communication protocols, rate limiting, excessive agency, etc. apply.
+
+
+## My coffee is almost over, so is this post
+Security has always been an afterthought. We have been making progress by improving awareness, integrating security tools into our DevOps process. With AI being all the rage nowadays, the speed at which we can develop and release has increased 100 fold. It's the new flashy tool, easy to integrate and build upon. But the amount of attack vectors that AI has brought in is quite shocking. I read somewhere that AI has set us back 40 years in security. It is a pretty insane claim but if you just browse the internet you will come across a new vulnerability in a new AI tool. Imagine the amount of vulnerabilities being discovered in various platforms. AI has even sped up the malware creation process, making the gap between the blue team and red team much bigger. 
